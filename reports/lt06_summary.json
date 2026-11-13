@@ -1,0 +1,22 @@
+{
+  "data": "Online Retail II (UCI), local copy",
+  "obs_window": [
+    "2009-12-01",
+    "2010-12-01"
+  ],
+  "holdout_window": [
+    "2010-12-01",
+    "2011-12-01"
+  ],
+  "customers": 4266,
+  "horizon_months": 24,
+  "assumptions": {
+    "margin": 0.3,
+    "discount_rate_annual": 0.1,
+    "retention_cost_per_customer_per_year": 0.0,
+    "calibration_scenario": 0.67
+  },
+  "spearman_clv_vs_holdout_revenue": 0.5824,
+  "mean_purchase_days_observed_holdout": 2.9004,
+  "mean_purchase_days_expected_365d": 4.3305
+}
