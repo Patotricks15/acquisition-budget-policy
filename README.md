@@ -46,6 +46,20 @@ Base case: margin 30%, discount 10%, retention 0, no calibration.
 
 Full grid: [reports/lt06_sensitivity.csv](reports/lt06_sensitivity.csv). Summary: [reports/lt06_summary.json](reports/lt06_summary.json). Base table: [reports/lt06_max_cac_base.csv](reports/lt06_max_cac_base.csv).
 
+## Key charts
+
+![Maximum CAC by quartile, base vs calibrated purchases](reports/figures/lt06_fig1_max_cac_by_quartile.png)
+
+**Figure 1. Maximum CAC by quartile, base vs 0.67 calibrated purchases.** The policy is mostly a decision about Q4 (3,091 base). Calibration cuts every quartile by a third, so the ceiling moves with the purchase assumption.
+
+![Predicted vs realised revenue by quartile](reports/figures/lt06_fig2_predicted_vs_realised.png)
+
+**Figure 2. Predicted 24-month discounted CLV vs realised 12-month holdout revenue, by quartile.** Q4 is close to its realised value, while Q1–Q3 are well above it, so their max CAC is likely too high. The horizons differ, so read this as a rough check.
+
+![Maximum CAC vs retention cost](reports/figures/lt06_fig3_retention_threshold.png)
+
+**Figure 3. Maximum CAC vs retention cost per customer per year (margin 30%, discount 10%).** Retention cost of 10 or less does not bind, but at 100 Q1 falls to about 75, and by 500 Q1 and Q2 are negative. Q4 stays positive across the range.
+
 ## Limits
 
 - Margin and retention costs are assumptions. The 30% base margin is a placeholder.
@@ -68,7 +82,7 @@ Set `CLV_DATA_PATH` to the CSV location if it is not at `~/.local/share/clv-data
 src/cac_policy/   data.py, rfm.py, probabilistic.py (from LT02), policy.py (discounting, max CAC, quartiles)
 tests/            unit tests for the policy formulas
 notebooks/        lt06_acquisition_budget.py (jupytext) and .ipynb
-reports/          sensitivity grid, summary, base table
+reports/          sensitivity grid, summary, base table, figures/ (PNG charts from the notebook)
 ```
 
 ## Licence

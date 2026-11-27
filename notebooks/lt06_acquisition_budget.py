@@ -171,3 +171,68 @@ summary = {
 }
 (REPORTS / "lt06_summary.json").write_text(json.dumps(summary, indent=2))
 summary
+
+# %% [markdown]
+# ## 8. Charts
+
+# %%
+import matplotlib.pyplot as plt
+
+FIGURES = REPORTS / "figures"
+FIGURES.mkdir(parents=True, exist_ok=True)
+quartiles = base_cac["quartile"].tolist()
+x = np.arange(len(quartiles))
+bar_w = 0.38
+
+# %%
+calibrated_cac = (
+    sensitivity.query(
+        "calibration == @CALIBRATION_FROM_LT02 and discount == @BASE_DISCOUNT"
+        " and retention_per_year == @BASE_RETENTION_PER_YEAR and margin == @BASE_MARGIN"
+    )
+    .set_index("quartile")["max_cac"]
+    .reindex(quartiles)
+    .to_numpy()
+)
+fig, ax = plt.subplots(figsize=(8, 4.5))
+b1 = ax.bar(x - bar_w / 2, base_cac["max_cac"], bar_w, label="Base (purchases as modelled)")
+b2 = ax.bar(x + bar_w / 2, calibrated_cac, bar_w, label=f"Calibrated purchases (x{CALIBRATION_FROM_LT02})")
+ax.bar_label(b1, fmt="{:,.0f}")
+ax.bar_label(b2, fmt="{:,.0f}")
+ax.set_xticks(x, quartiles)
+ax.set_ylabel("Maximum CAC")
+ax.set_title(f"Maximum CAC by quartile (margin {BASE_MARGIN:.0%}, discount {BASE_DISCOUNT:.0%}, no retention cost)")
+ax.legend()
+fig.tight_layout()
+fig.savefig(FIGURES / "lt06_fig1_max_cac_by_quartile.png", dpi=120)
+plt.show()
+
+# %%
+qt = quartile_table(clv, holdout_rev)
+fig, ax = plt.subplots(figsize=(8, 4.5))
+b1 = ax.bar(x - bar_w / 2, qt["mean_pred_clv"], bar_w, label="Predicted 24-month discounted CLV")
+b2 = ax.bar(x + bar_w / 2, qt["mean_realised_holdout_revenue"], bar_w, label="Realised 12-month holdout revenue")
+ax.bar_label(b1, fmt="{:,.0f}")
+ax.bar_label(b2, fmt="{:,.0f}")
+ax.set_xticks(x, quartiles)
+ax.set_ylabel("Mean revenue per customer")
+ax.set_title("Predicted vs realised revenue by quartile (horizons differ)")
+ax.legend()
+fig.tight_layout()
+fig.savefig(FIGURES / "lt06_fig2_predicted_vs_realised.png", dpi=120)
+plt.show()
+
+# %%
+threshold = sensitivity.query("calibration == 1.0 and discount == @BASE_DISCOUNT and margin == @BASE_MARGIN")
+fig, ax = plt.subplots(figsize=(8, 4.5))
+for q in quartiles:
+    s = threshold[threshold["quartile"] == q].sort_values("retention_per_year")
+    ax.plot(s["retention_per_year"], s["max_cac"], marker="o", label=q)
+ax.axhline(0, color="black", linewidth=0.8)
+ax.set_xlabel("Retention cost per customer per year")
+ax.set_ylabel("Maximum CAC")
+ax.set_title(f"Maximum CAC vs retention cost (margin {BASE_MARGIN:.0%}, discount {BASE_DISCOUNT:.0%})")
+ax.legend()
+fig.tight_layout()
+fig.savefig(FIGURES / "lt06_fig3_retention_threshold.png", dpi=120)
+plt.show()
